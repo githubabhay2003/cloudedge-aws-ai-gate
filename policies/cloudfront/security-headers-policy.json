@@ -1,0 +1,28 @@
+{
+  "Comment": "CloudEdge Phase 4 security headers and CSP compatible with portal.html",
+  "Name": "cloudedge-security-headers",
+  "SecurityHeadersConfig": {
+    "XSSProtection": {},
+    "FrameOptions": {
+      "Override": true,
+      "FrameOption": "DENY"
+    },
+    "ReferrerPolicy": {
+      "Override": true,
+      "ReferrerPolicy": "strict-origin-when-cross-origin"
+    },
+    "ContentSecurityPolicy": {
+      "Override": true,
+      "ContentSecurityPolicy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://<API_ID>.execute-api.<REGION>.amazonaws.com https://cloudedge-staging-<ACCOUNT_ID>.s3.<REGION>.amazonaws.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none';"
+    },
+    "ContentTypeOptions": {
+      "Override": true
+    },
+    "StrictTransportSecurity": {
+      "Override": true,
+      "IncludeSubdomains": true,
+      "Preload": false,
+      "AccessControlMaxAgeSec": 31536000
+    }
+  }
+}

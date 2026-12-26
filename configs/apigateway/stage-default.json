@@ -1,0 +1,15 @@
+{
+  "AutoDeploy": true,
+  "DefaultRouteSettings": {
+    "DetailedMetricsEnabled": false,
+    "ThrottlingBurstLimit": 20,
+    "ThrottlingRateLimit": 10.0
+  },
+  "DeploymentId": "jx396w",
+  "LastDeploymentStatusMessage": "Successfully deployed stage with deployment ID 'jx396w'",
+  "LastUpdatedDate": "2026-12-26T08:28:51+00:00",
+  "RouteSettings": {},
+  "StageName": "$default",
+  "StageVariables": {},
+  "Tags": {}
+}

@@ -1,0 +1,59 @@
+{
+  "Version": "2012-10-17",
+  "Id": "PolicyForCloudFrontPrivateContent",
+  "Statement": [
+    {
+      "Sid": "AllowCloudFrontServicePrincipal",
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "cloudfront.amazonaws.com"
+      },
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::cloudedge-origin-<ACCOUNT_ID>/*",
+      "Condition": {
+        "ArnLike": {
+          "AWS:SourceArn": "arn:aws:cloudfront::<ACCOUNT_ID>:distribution/<CF_DIST_ID>"
+        }
+      }
+    },
+    {
+      "Sid": "DenyInsecureTransport",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::cloudedge-origin-<ACCOUNT_ID>",
+        "arn:aws:s3:::cloudedge-origin-<ACCOUNT_ID>/*"
+      ],
+      "Condition": {
+        "Bool": {
+          "aws:SecureTransport": "false"
+        }
+      }
+    },
+    {
+      "Sid": "DenyWritesExceptGateRoles",
+      "Effect": "Deny",
+      "Principal": "*",
+      "Action": [
+        "s3:PutObject",
+        "s3:PutObjectAcl",
+        "s3:PutObjectTagging",
+        "s3:DeleteObject",
+        "s3:DeleteObjectVersion",
+        "s3:AbortMultipartUpload",
+        "s3:RestoreObject"
+      ],
+      "Resource": "arn:aws:s3:::cloudedge-origin-<ACCOUNT_ID>/*",
+      "Condition": {
+        "ArnNotEquals": {
+          "aws:PrincipalArn": [
+            "arn:aws:iam::<ACCOUNT_ID>:role/cloudedge-scanner-role",
+            "arn:aws:iam::<ACCOUNT_ID>:role/cloudedge-review-role",
+            "arn:aws:iam::<ACCOUNT_ID>:role/cloudedge-breakglass-role"
+          ]
+        }
+      }
+    }
+  ]
+}

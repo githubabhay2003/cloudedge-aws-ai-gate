@@ -1,0 +1,22 @@
+{
+  "Items": [
+    {
+      "ApiKeyRequired": false,
+      "AuthorizationScopes": [],
+      "AuthorizationType": "NONE",
+      "RequestParameters": {},
+      "RouteId": "<ROUTE_ID_1>",
+      "RouteKey": "GET /status",
+      "Target": "integrations/<INTEGRATION_ID_1>"
+    },
+    {
+      "ApiKeyRequired": false,
+      "AuthorizationScopes": [],
+      "AuthorizationType": "NONE",
+      "RequestParameters": {},
+      "RouteId": "<ROUTE_ID_2>",
+      "RouteKey": "POST /presign",
+      "Target": "integrations/<INTEGRATION_ID_2>"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "TransitionDefaultMinimumObjectSize": "all_storage_classes_128K",
+  "Rules": [
+    {
+      "ID": "origin-noncurrent-archive-expire",
+      "Filter": {},
+      "Status": "Enabled",
+      "NoncurrentVersionTransitions": [
+        {
+          "NoncurrentDays": 30,
+          "StorageClass": "GLACIER"
+        }
+      ],
+      "NoncurrentVersionExpiration": {
+        "NoncurrentDays": 45
+      }
+    }
+  ]
+}

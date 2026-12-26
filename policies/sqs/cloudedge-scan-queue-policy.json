@@ -1,0 +1,32 @@
+{
+  "Version": "2012-10-17",
+  "Id": "CloudEdgeStagingToSqsPolicy",
+  "Statement": [
+    {
+      "Sid": "AllowAccountOwnerFullAccess",
+      "Effect": "Allow",
+      "Principal": {
+        "AWS": "arn:aws:iam::<ACCOUNT_ID>:root"
+      },
+      "Action": "SQS:*",
+      "Resource": "arn:aws:sqs:<REGION>:<ACCOUNT_ID>:cloudedge-scan-queue"
+    },
+    {
+      "Sid": "AllowStagingS3SendMessage",
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "s3.amazonaws.com"
+      },
+      "Action": "SQS:SendMessage",
+      "Resource": "arn:aws:sqs:<REGION>:<ACCOUNT_ID>:cloudedge-scan-queue",
+      "Condition": {
+        "StringEquals": {
+          "aws:SourceAccount": "<ACCOUNT_ID>"
+        },
+        "ArnEquals": {
+          "aws:SourceArn": "arn:aws:s3:::cloudedge-staging-<ACCOUNT_ID>"
+        }
+      }
+    }
+  ]
+}

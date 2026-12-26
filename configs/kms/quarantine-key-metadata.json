@@ -1,0 +1,18 @@
+{
+  "AWSAccountId": "<ACCOUNT_ID>",
+  "KeyId": "<QUARANTINE_KMS_KEY_ID>",
+  "Arn": "arn:aws:kms:<REGION>:<ACCOUNT_ID>:key/<QUARANTINE_KMS_KEY_ID>",
+  "Enabled": true,
+  "Description": "CMK for CloudEdge quarantine S3 bucket",
+  "KeyUsage": "ENCRYPT_DECRYPT",
+  "KeyState": "Enabled",
+  "Origin": "AWS_KMS",
+  "KeyManager": "CUSTOMER",
+  "CustomerMasterKeySpec": "SYMMETRIC_DEFAULT",
+  "KeySpec": "SYMMETRIC_DEFAULT",
+  "EncryptionAlgorithms": [
+    "SYMMETRIC_DEFAULT"
+  ],
+  "MultiRegion": false,
+  "CurrentKeyMaterialId": "467c1c9cf6f8a35058b1e6f4e3c8b1d3f15246f795b4ed35b4e53a819886854d"
+}

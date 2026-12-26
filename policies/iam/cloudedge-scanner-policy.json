@@ -1,0 +1,101 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "CreateScannerLogGroup",
+      "Effect": "Allow",
+      "Action": "logs:CreateLogGroup",
+      "Resource": "arn:aws:logs:<REGION>:<ACCOUNT_ID>:log-group:/aws/lambda/cloudedge-scanner"
+    },
+    {
+      "Sid": "WriteScannerLogs",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogStream",
+        "logs:PutLogEvents"
+      ],
+      "Resource": "arn:aws:logs:<REGION>:<ACCOUNT_ID>:log-group:/aws/lambda/cloudedge-scanner:*"
+    },
+    {
+      "Sid": "ReadDeleteStaging",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": "arn:aws:s3:::cloudedge-staging-<ACCOUNT_ID>/incoming/*"
+    },
+    {
+      "Sid": "WriteOriginAndQuarantine",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:PutObjectTagging"
+      ],
+      "Resource": [
+        "arn:aws:s3:::cloudedge-origin-<ACCOUNT_ID>/*",
+        "arn:aws:s3:::cloudedge-quarantine-<ACCOUNT_ID>/*"
+      ]
+    },
+    {
+      "Sid": "UseKmsViaS3",
+      "Effect": "Allow",
+      "Action": [
+        "kms:Decrypt",
+        "kms:GenerateDataKey",
+        "kms:DescribeKey"
+      ],
+      "Resource": [
+        "arn:aws:kms:<REGION>:<ACCOUNT_ID>:key/<ORIGIN_KMS_KEY_ID>",
+        "arn:aws:kms:<REGION>:<ACCOUNT_ID>:key/<QUARANTINE_KMS_KEY_ID>"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "kms:ViaService": "s3.<REGION>.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "ConsumeScanQueue",
+      "Effect": "Allow",
+      "Action": [
+        "sqs:ReceiveMessage",
+        "sqs:DeleteMessage",
+        "sqs:GetQueueAttributes",
+        "sqs:ChangeMessageVisibility"
+      ],
+      "Resource": "arn:aws:sqs:<REGION>:<ACCOUNT_ID>:cloudedge-scan-queue"
+    },
+    {
+      "Sid": "BedrockGuardrailScan",
+      "Effect": "Allow",
+      "Action": "bedrock:ApplyGuardrail",
+      "Resource": "arn:aws:bedrock:<REGION>:<ACCOUNT_ID>:guardrail/<GUARDRAIL_ID>"
+    },
+    {
+      "Sid": "RekognitionModeration",
+      "Effect": "Allow",
+      "Action": "rekognition:DetectModerationLabels",
+      "Resource": "*"
+    },
+    {
+      "Sid": "WriteScanResults",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:PutItem",
+        "dynamodb:GetItem",
+        "dynamodb:UpdateItem"
+      ],
+      "Resource": "arn:aws:dynamodb:<REGION>:<ACCOUNT_ID>:table/ScanResults"
+    },
+    {
+      "Sid": "PublishAlerts",
+      "Effect": "Allow",
+      "Action": "sns:Publish",
+      "Resource": [
+        "arn:aws:sns:<REGION>:<ACCOUNT_ID>:cloudedge-review",
+        "arn:aws:sns:<REGION>:<ACCOUNT_ID>:cloudedge-security"
+      ]
+    }
+  ]
+}

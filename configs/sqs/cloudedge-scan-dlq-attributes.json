@@ -1,0 +1,11 @@
+{
+  "Attributes": {
+    "QueueArn": "arn:aws:sqs:<REGION>:<ACCOUNT_ID>:cloudedge-scan-dlq",
+    "VisibilityTimeout": "30",
+    "MaximumMessageSize": "1048576",
+    "MessageRetentionPeriod": "1209600",
+    "DelaySeconds": "0",
+    "ReceiveMessageWaitTimeSeconds": "0",
+    "SqsManagedSseEnabled": "true"
+  }
+}

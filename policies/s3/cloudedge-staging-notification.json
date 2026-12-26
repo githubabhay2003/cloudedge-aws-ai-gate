@@ -1,0 +1,21 @@
+{
+  "QueueConfigurations": [
+    {
+      "Id": "staging-upload-to-scan-queue",
+      "QueueArn": "arn:aws:sqs:<REGION>:<ACCOUNT_ID>:cloudedge-scan-queue",
+      "Events": [
+        "s3:ObjectCreated:*"
+      ],
+      "Filter": {
+        "Key": {
+          "FilterRules": [
+            {
+              "Name": "Prefix",
+              "Value": "incoming/"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

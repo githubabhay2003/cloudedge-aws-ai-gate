@@ -1,0 +1,48 @@
+{
+  "FunctionName": "cloudedge-scanner",
+  "FunctionArn": "arn:aws:lambda:<REGION>:<ACCOUNT_ID>:function:cloudedge-scanner",
+  "Runtime": "python3.12",
+  "Role": "arn:aws:iam::<ACCOUNT_ID>:role/cloudedge-scanner-role",
+  "Handler": "lambda_function.lambda_handler",
+  "CodeSize": 3578,
+  "Description": "",
+  "Timeout": 60,
+  "MemorySize": 512,
+  "Version": "$LATEST",
+  "Environment": {
+    "Variables": {
+      "RESULTS_TABLE": "ScanResults",
+      "GUARDRAIL_VERSION": "1",
+      "ORIGIN_BUCKET": "cloudedge-origin-<ACCOUNT_ID>",
+      "ORIGIN_KMS_KEY_ARN": "arn:aws:kms:<REGION>:<ACCOUNT_ID>:key/<ORIGIN_KMS_KEY_ID>",
+      "QUARANTINE_KMS_KEY_ARN": "arn:aws:kms:<REGION>:<ACCOUNT_ID>:key/<QUARANTINE_KMS_KEY_ID>",
+      "STAGING_BUCKET": "cloudedge-staging-<ACCOUNT_ID>",
+      "GUARDRAIL_ID": "<GUARDRAIL_ID>",
+      "QUARANTINE_BUCKET": "cloudedge-quarantine-<ACCOUNT_ID>",
+      "SECURITY_TOPIC_ARN": "arn:aws:sns:<REGION>:<ACCOUNT_ID>:cloudedge-security",
+      "REVIEW_TOPIC_ARN": "arn:aws:sns:<REGION>:<ACCOUNT_ID>:cloudedge-review"
+    }
+  },
+  "TracingConfig": {
+    "Mode": "PassThrough"
+  },
+  "State": "Active",
+  "PackageType": "Zip",
+  "Architectures": [
+    "x86_64"
+  ],
+  "EphemeralStorage": {
+    "Size": 512
+  },
+  "SnapStart": {
+    "ApplyOn": "None",
+    "OptimizationStatus": "Off"
+  },
+  "RuntimeVersionConfig": {
+    "RuntimeVersionArn": "arn:aws:lambda:<REGION>::runtime:c559a5e0257dabe85f1b7074e33b24bd98079da6b7f49a199748340fcba88509"
+  },
+  "LoggingConfig": {
+    "LogFormat": "Text",
+    "LogGroup": "/aws/lambda/cloudedge-scanner"
+  }
+}

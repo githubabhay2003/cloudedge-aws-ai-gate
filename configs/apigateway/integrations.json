@@ -1,0 +1,22 @@
+{
+  "Items": [
+    {
+      "ConnectionType": "INTERNET",
+      "IntegrationId": "<INTEGRATION_ID_1>",
+      "IntegrationMethod": "POST",
+      "IntegrationType": "AWS_PROXY",
+      "IntegrationUri": "arn:aws:lambda:<REGION>:<ACCOUNT_ID>:function:cloudedge-upload-api",
+      "PayloadFormatVersion": "2.0",
+      "TimeoutInMillis": 30000
+    },
+    {
+      "ConnectionType": "INTERNET",
+      "IntegrationId": "<INTEGRATION_ID_2>",
+      "IntegrationMethod": "POST",
+      "IntegrationType": "AWS_PROXY",
+      "IntegrationUri": "arn:aws:lambda:<REGION>:<ACCOUNT_ID>:function:cloudedge-upload-api",
+      "PayloadFormatVersion": "2.0",
+      "TimeoutInMillis": 30000
+    }
+  ]
+}

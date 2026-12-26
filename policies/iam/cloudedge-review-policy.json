@@ -1,0 +1,83 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "QueryAndUpdateScanResults",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:Query",
+        "dynamodb:GetItem",
+        "dynamodb:UpdateItem"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:<REGION>:<ACCOUNT_ID>:table/ScanResults",
+        "arn:aws:dynamodb:<REGION>:<ACCOUNT_ID>:table/ScanResults/index/verdict-createdAt-index"
+      ]
+    },
+    {
+      "Sid": "ListQuarantineBucket",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::cloudedge-quarantine-<ACCOUNT_ID>"
+    },
+    {
+      "Sid": "ReadDeleteQuarantineObjects",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": "arn:aws:s3:::cloudedge-quarantine-<ACCOUNT_ID>/*"
+    },
+    {
+      "Sid": "PromoteApprovedToOrigin",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:PutObjectTagging"
+      ],
+      "Resource": "arn:aws:s3:::cloudedge-origin-<ACCOUNT_ID>/*"
+    },
+    {
+      "Sid": "DecryptQuarantineViaS3",
+      "Effect": "Allow",
+      "Action": [
+        "kms:Decrypt",
+        "kms:DescribeKey"
+      ],
+      "Resource": "arn:aws:kms:<REGION>:<ACCOUNT_ID>:key/<QUARANTINE_KMS_KEY_ID>",
+      "Condition": {
+        "StringEquals": {
+          "kms:ViaService": "s3.<REGION>.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "EncryptOriginViaS3",
+      "Effect": "Allow",
+      "Action": [
+        "kms:GenerateDataKey",
+        "kms:Decrypt",
+        "kms:DescribeKey"
+      ],
+      "Resource": "arn:aws:kms:<REGION>:<ACCOUNT_ID>:key/<ORIGIN_KMS_KEY_ID>",
+      "Condition": {
+        "StringEquals": {
+          "kms:ViaService": "s3.<REGION>.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "InvalidateCloudFrontAfterPromote",
+      "Effect": "Allow",
+      "Action": "cloudfront:CreateInvalidation",
+      "Resource": "arn:aws:cloudfront::<ACCOUNT_ID>:distribution/<CF_DIST_ID>"
+    },
+    {
+      "Sid": "PublishSecurityAuditNotice",
+      "Effect": "Allow",
+      "Action": "sns:Publish",
+      "Resource": "arn:aws:sns:<REGION>:<ACCOUNT_ID>:cloudedge-security"
+    }
+  ]
+}

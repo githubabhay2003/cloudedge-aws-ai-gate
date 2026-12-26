@@ -1,0 +1,22 @@
+# Secrets & local env
+.env
+.env.*
+*.pem
+*.key
+*_rsa
+*_ed25519
+aws_credentials*
+
+# OS / Editor / Python
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+.vscode/
+.idea/
+
+# Local raw exports & temp files
+raw/
+cloudedge-raw/
+tmp/
+*.zip

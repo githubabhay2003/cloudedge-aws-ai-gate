@@ -1,0 +1,24 @@
+{
+  "logGroups": [
+    {
+      "logGroupName": "/aws/lambda/cloudedge-scanner",
+      "retentionInDays": 30,
+      "metricFilterCount": 0,
+      "arn": "arn:aws:logs:<REGION>:<ACCOUNT_ID>:log-group:/aws/lambda/cloudedge-scanner:*",
+      "logGroupClass": "STANDARD",
+      "logGroupArn": "arn:aws:logs:<REGION>:<ACCOUNT_ID>:log-group:/aws/lambda/cloudedge-scanner",
+      "deletionProtectionEnabled": false,
+      "bearerTokenAuthenticationEnabled": false
+    },
+    {
+      "logGroupName": "/aws/lambda/cloudedge-upload-api",
+      "retentionInDays": 30,
+      "metricFilterCount": 0,
+      "arn": "arn:aws:logs:<REGION>:<ACCOUNT_ID>:log-group:/aws/lambda/cloudedge-upload-api:*",
+      "logGroupClass": "STANDARD",
+      "logGroupArn": "arn:aws:logs:<REGION>:<ACCOUNT_ID>:log-group:/aws/lambda/cloudedge-upload-api",
+      "deletionProtectionEnabled": false,
+      "bearerTokenAuthenticationEnabled": false
+    }
+  ]
+}

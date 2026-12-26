@@ -1,0 +1,16 @@
+{
+  "Trail": {
+    "Name": "cloudedge-audit-trail",
+    "S3BucketName": "cloudedge-logs-<ACCOUNT_ID>",
+    "S3KeyPrefix": "cloudtrail-logs",
+    "IncludeGlobalServiceEvents": true,
+    "IsMultiRegionTrail": true,
+    "HomeRegion": "<REGION>",
+    "TrailARN": "arn:aws:cloudtrail:<REGION>:<ACCOUNT_ID>:trail/cloudedge-audit-trail",
+    "LogFileValidationEnabled": true,
+    "HasCustomEventSelectors": true,
+    "HasInsightSelectors": false,
+    "IsOrganizationTrail": false,
+    "RecursiveLogging": true
+  }
+}

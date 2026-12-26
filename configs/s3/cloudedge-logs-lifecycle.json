@@ -1,0 +1,19 @@
+{
+  "TransitionDefaultMinimumObjectSize": "all_storage_classes_128K",
+  "Rules": [
+    {
+      "Expiration": {
+        "Days": 180
+      },
+      "ID": "logs-archive-and-expire",
+      "Filter": {},
+      "Status": "Enabled",
+      "Transitions": [
+        {
+          "Days": 90,
+          "StorageClass": "GLACIER"
+        }
+      ]
+    }
+  ]
+}

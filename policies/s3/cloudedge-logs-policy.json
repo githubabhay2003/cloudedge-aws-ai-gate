@@ -1,0 +1,53 @@
+{
+  "Version": "2012-10-17",
+  "Id": "AWSLogDeliveryWrite20150319",
+  "Statement": [
+    {
+      "Sid": "AWSLogDeliveryWrite1",
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "delivery.logs.amazonaws.com"
+      },
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::cloudedge-logs-<ACCOUNT_ID>/AWSLogs/<ACCOUNT_ID>/CloudFront/*",
+      "Condition": {
+        "StringEquals": {
+          "aws:SourceAccount": "<ACCOUNT_ID>",
+          "s3:x-amz-acl": "bucket-owner-full-control"
+        },
+        "ArnLike": {
+          "aws:SourceArn": "arn:aws:logs:us-east-1:<ACCOUNT_ID>:delivery-source:CreatedByCloudFront-<CF_DIST_ID>-ACCESS_LOGS"
+        }
+      }
+    },
+    {
+      "Sid": "AWSCloudTrailAclCheck20150319",
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "cloudtrail.amazonaws.com"
+      },
+      "Action": "s3:GetBucketAcl",
+      "Resource": "arn:aws:s3:::cloudedge-logs-<ACCOUNT_ID>",
+      "Condition": {
+        "StringEquals": {
+          "AWS:SourceArn": "arn:aws:cloudtrail:<REGION>:<ACCOUNT_ID>:trail/cloudedge-audit-trail"
+        }
+      }
+    },
+    {
+      "Sid": "AWSCloudTrailWrite20150319",
+      "Effect": "Allow",
+      "Principal": {
+        "Service": "cloudtrail.amazonaws.com"
+      },
+      "Action": "s3:PutObject",
+      "Resource": "arn:aws:s3:::cloudedge-logs-<ACCOUNT_ID>/cloudtrail-logs/AWSLogs/<ACCOUNT_ID>/*",
+      "Condition": {
+        "StringEquals": {
+          "AWS:SourceArn": "arn:aws:cloudtrail:<REGION>:<ACCOUNT_ID>:trail/cloudedge-audit-trail",
+          "s3:x-amz-acl": "bucket-owner-full-control"
+        }
+      }
+    }
+  ]
+}

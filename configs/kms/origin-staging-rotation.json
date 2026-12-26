@@ -1,0 +1,6 @@
+{
+  "KeyRotationEnabled": true,
+  "KeyId": "arn:aws:kms:<REGION>:<ACCOUNT_ID>:key/<ORIGIN_KMS_KEY_ID>",
+  "RotationPeriodInDays": 90,
+  "NextRotationDate": "2027-03-22T06:30:51.528000+00:00"
+}

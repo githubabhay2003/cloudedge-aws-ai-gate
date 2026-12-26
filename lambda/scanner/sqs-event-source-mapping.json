@@ -1,0 +1,19 @@
+{
+  "EventSourceMappings": [
+    {
+      "UUID": "<SQS_ESM_UUID>",
+      "BatchSize": 1,
+      "MaximumBatchingWindowInSeconds": 0,
+      "EventSourceArn": "arn:aws:sqs:<REGION>:<ACCOUNT_ID>:cloudedge-scan-queue",
+      "MetricsConfig": {
+        "Metrics": []
+      },
+      "FunctionArn": "arn:aws:lambda:<REGION>:<ACCOUNT_ID>:function:cloudedge-scanner",
+      "State": "Enabled",
+      "FunctionResponseTypes": [
+        "ReportBatchItemFailures"
+      ],
+      "EventSourceMappingArn": "arn:aws:lambda:<REGION>:<ACCOUNT_ID>:event-source-mapping:<SQS_ESM_UUID>"
+    }
+  ]
+}

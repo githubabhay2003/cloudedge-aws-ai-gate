@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CloudEdge Secure Upload Portal</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 640px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.4rem; }
+    .sub { margin: 0 0 20px; color: var(--muted); font-size: 0.92rem; line-height: 1.4; }
+    .drop {
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: rgba(15, 23, 42, 0.5);
+    }
+    input[type="file"] { width: 100%; color: var(--text); }
+    .hint { margin: 8px 0 0; color: var(--muted); font-size: 0.8rem; }
+    button {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .msg { margin: 14px 0 0; font-size: 0.9rem; color: var(--text); min-height: 1.2em; }
+    .msg.error { color: #fca5a5; }
+    .card {
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      display: none;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      word-break: break-all;
+    }
+    .label { color: var(--muted); min-width: 110px; }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #334155;
+      color: var(--text);
+    }
+    .badge.ok { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .badge.warn { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    .badge.bad { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .badge.pending { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; }
+    ul { margin: 4px 0 0; padding-left: 18px; font-size: 0.85rem; }
+    a { color: var(--accent); word-break: break-all; }
+    .pub { margin-top: 12px; display: none; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>CloudEdge Secure Upload</h1>
+    <p class="sub">Files upload directly to private staging via a short-lived presigned URL and pass through the automated AI safety gate before publishing.</p>
+
+    <div class="drop">
+      <input type="file" id="fileInput" accept=".css,.csv,.htm,.html,.jpeg,.jpg,.js,.json,.md,.png,.svg,.txt,.xml">
+      <p class="hint">Allowed extensions: HTML, HTM, TXT, MD, CSS, JS, JSON, XML, CSV, SVG, JPG, JPEG, PNG (max 5 MB).</p>
+    </div>
+
+    <button id="uploadBtn" type="button">Upload and Scan</button>
+    <p id="msg" class="msg"></p>
+
+    <section id="resultCard" class="card">
+      <div class="row"><span class="label">Object Key</span><span id="resKey">-</span></div>
+      <div class="row"><span class="label">Status</span><span id="resStatus" class="badge pending">-</span></div>
+      <div class="row"><span class="label">Verdict</span><span id="resVerdict" class="badge pending">-</span></div>
+      <div class="row"><span class="label">Scanner Engine</span><span id="resEngine">-</span></div>
+      <div class="row">
+        <span class="label">Findings</span>
+        <ul id="resFindings"></ul>
+      </div>
+      <div id="resLinkWrap" class="pub">
+        <span class="label">Published URL: </span>
+        <a id="resLink" target="_blank" rel="noopener noreferrer"></a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const API_BASE = "https://<API_ID>.execute-api.<REGION>.amazonaws.com";
+      const CF_PREFIX = "https://<CF_DOMAIN>/";
+      const MAX_BYTES = 5242880;
+      const POLL_INTERVAL_MS = 2500;
+      const MAX_POLLS = 24;
+
+      const fileInput = document.getElementById("fileInput");
+      const uploadBtn = document.getElementById("uploadBtn");
+      const msgEl = document.getElementById("msg");
+      const card = document.getElementById("resultCard");
+      const resKey = document.getElementById("resKey");
+      const resStatus = document.getElementById("resStatus");
+      const resVerdict = document.getElementById("resVerdict");
+      const resEngine = document.getElementById("resEngine");
+      const resFindings = document.getElementById("resFindings");
+      const resLinkWrap = document.getElementById("resLinkWrap");
+      const resLink = document.getElementById("resLink");
+
+      function setMsg(text, isError) {
+        msgEl.textContent = text;
+        msgEl.className = isError ? "msg error" : "msg";
+      }
+
+      function setBadge(el, value) {
+        const text = value || "PENDING";
+        el.textContent = text;
+        el.className = "badge";
+        if (text === "APPROVED" || text === "PUBLISHED") el.classList.add("ok");
+        else if (text === "REVIEW" || text === "PENDING_REVIEW") el.classList.add("warn");
+        else if (text === "REJECTED" || text === "BLOCKED") el.classList.add("bad");
+        else el.classList.add("pending");
+      }
+
+      function renderResult(data) {
+        card.style.display = "block";
+        resKey.textContent = data.objectKey || "-";
+        setBadge(resStatus, data.status || "PENDING_SCAN");
+        setBadge(resVerdict, data.verdict || "WAITING");
+        resEngine.textContent = data.scannerEngine || "queued";
+
+        resFindings.textContent = "";
+        const list = Array.isArray(data.findings) ? data.findings : [];
+        if (list.length === 0) {
+          const li = document.createElement("li");
+          li.textContent = "None";
+          resFindings.appendChild(li);
+        } else {
+          for (const f of list) {
+            const li = document.createElement("li");
+            const parts = [f.source, f.label, f.action].filter(Boolean);
+            if (f.confidence !== undefined && f.confidence !== null) {
+              parts.push(String(f.confidence) + "%");
+            }
+            li.textContent = parts.join(" | ");
+            resFindings.appendChild(li);
+          }
+        }
+
+        if (typeof data.publicUrl === "string" && data.publicUrl.startsWith(CF_PREFIX)) {
+          resLink.href = data.publicUrl;
+          resLink.textContent = data.publicUrl;
+          resLinkWrap.style.display = "block";
+        } else {
+          resLink.removeAttribute("href");
+          resLink.textContent = "";
+          resLinkWrap.style.display = "none";
+        }
+      }
+
+      function sleep(ms) {
+        return new Promise(function (resolve) { setTimeout(resolve, ms); });
+      }
+
+      async function runUpload() {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) {
+          setMsg("Select a file first.", true);
+          return;
+        }
+        if (file.size < 1 || file.size > MAX_BYTES) {
+          setMsg("File size must be between 1 byte and 5 MB.", true);
+          return;
+        }
+
+        uploadBtn.disabled = true;
+        resLinkWrap.style.display = "none";
+        setMsg("1/3 Requesting presigned upload URL...", false);
+
+        try {
+          const presignResp = await fetch(API_BASE + "/presign", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ filename: file.name, sizeBytes: file.size })
+          });
+          const presignData = await presignResp.json();
+          if (!presignResp.ok) {
+            throw new Error(presignData.error || "Presign request failed (" + presignResp.status + ")");
+          }
+
+          const ctype = (presignData.requiredHeaders && presignData.requiredHeaders["Content-Type"]) || "application/octet-stream";
+          renderResult({ objectKey: presignData.objectKey, status: "UPLOADING", verdict: "WAITING", findings: [] });
+          setMsg("2/3 Uploading directly to private staging bucket...", false);
+
+          const putResp = await fetch(presignData.uploadUrl, {
+            method: "PUT",
+            headers: { "Content-Type": ctype },
+            body: file
+          });
+          if (!putResp.ok) {
+            throw new Error("S3 upload failed (HTTP " + putResp.status + "). Check CORS or URL expiry.");
+          }
+
+          setMsg("3/3 File uploaded. Waiting for AI safety scan...", false);
+          for (let i = 0; i < MAX_POLLS; i++) {
+            const statusUrl = API_BASE + "/status?key=" + encodeURIComponent(presignData.objectKey);
+            const sResp = await fetch(statusUrl);
+            if (!sResp.ok) {
+              throw new Error("Status check failed (HTTP " + sResp.status + ")");
+            }
+            const sData = await sResp.json();
+            renderResult(sData);
+            if (sData.status && sData.status !== "PENDING_SCAN") {
+              setMsg("Scan finished: " + sData.verdict + " (" + sData.status + ").", sData.verdict === "REJECTED");
+              return;
+            }
+            await sleep(POLL_INTERVAL_MS);
+          }
+          setMsg("Scan is still running. Re-check status in a moment.", false);
+        } catch (err) {
+          setMsg(err && err.message ? err.message : "Upload failed.", true);
+        } finally {
+          uploadBtn.disabled = false;
+        }
+      }
+
+      uploadBtn.addEventListener("click", runUpload);
+    })();
+  </script>
+</body>
+</html>

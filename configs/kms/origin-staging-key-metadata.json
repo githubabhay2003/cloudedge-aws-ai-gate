@@ -1,0 +1,18 @@
+{
+  "AWSAccountId": "<ACCOUNT_ID>",
+  "KeyId": "<ORIGIN_KMS_KEY_ID>",
+  "Arn": "arn:aws:kms:<REGION>:<ACCOUNT_ID>:key/<ORIGIN_KMS_KEY_ID>",
+  "Enabled": true,
+  "Description": "CMK for CloudEdge staging and origin S3 buckets",
+  "KeyUsage": "ENCRYPT_DECRYPT",
+  "KeyState": "Enabled",
+  "Origin": "AWS_KMS",
+  "KeyManager": "CUSTOMER",
+  "CustomerMasterKeySpec": "SYMMETRIC_DEFAULT",
+  "KeySpec": "SYMMETRIC_DEFAULT",
+  "EncryptionAlgorithms": [
+    "SYMMETRIC_DEFAULT"
+  ],
+  "MultiRegion": false,
+  "CurrentKeyMaterialId": "a7845d592455b9889d274aaf1c800500fb44642089d70cc116ec13e4db7f4acf"
+}

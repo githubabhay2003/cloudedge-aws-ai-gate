@@ -1,0 +1,81 @@
+{
+  "MetricAlarms": [
+    {
+      "AlarmName": "cloudedge-dlq-not-empty",
+      "AlarmArn": "arn:aws:cloudwatch:<REGION>:<ACCOUNT_ID>:alarm:cloudedge-dlq-not-empty",
+      "AlarmDescription": "Alert when any scan message lands in cloudedge-scan-dlq",
+      "ActionsEnabled": true,
+      "OKActions": [],
+      "AlarmActions": [
+        "arn:aws:sns:<REGION>:<ACCOUNT_ID>:cloudedge-security"
+      ],
+      "InsufficientDataActions": [],
+      "MetricName": "ApproximateNumberOfMessagesVisible",
+      "Namespace": "AWS/SQS",
+      "Statistic": "Maximum",
+      "Dimensions": [
+        {
+          "Name": "QueueName",
+          "Value": "cloudedge-scan-dlq"
+        }
+      ],
+      "Period": 300,
+      "EvaluationPeriods": 1,
+      "Threshold": 1.0,
+      "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+      "TreatMissingData": "notBreaching"
+    },
+    {
+      "AlarmName": "cloudedge-scanner-errors",
+      "AlarmArn": "arn:aws:cloudwatch:<REGION>:<ACCOUNT_ID>:alarm:cloudedge-scanner-errors",
+      "AlarmDescription": "Alert on any cloudedge-scanner Lambda error",
+      "ActionsEnabled": true,
+      "OKActions": [],
+      "AlarmActions": [
+        "arn:aws:sns:<REGION>:<ACCOUNT_ID>:cloudedge-security"
+      ],
+      "InsufficientDataActions": [],
+      "MetricName": "Errors",
+      "Namespace": "AWS/Lambda",
+      "Statistic": "Sum",
+      "Dimensions": [
+        {
+          "Name": "FunctionName",
+          "Value": "cloudedge-scanner"
+        }
+      ],
+      "Period": 300,
+      "EvaluationPeriods": 1,
+      "Threshold": 1.0,
+      "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+      "TreatMissingData": "notBreaching"
+    },
+    {
+      "AlarmName": "cloudedge-upload-api-errors",
+      "AlarmArn": "arn:aws:cloudwatch:<REGION>:<ACCOUNT_ID>:alarm:cloudedge-upload-api-errors",
+      "AlarmDescription": "Alert on any cloudedge-upload-api Lambda error",
+      "ActionsEnabled": true,
+      "OKActions": [],
+      "AlarmActions": [
+        "arn:aws:sns:<REGION>:<ACCOUNT_ID>:cloudedge-security"
+      ],
+      "InsufficientDataActions": [],
+      "MetricName": "Errors",
+      "Namespace": "AWS/Lambda",
+      "Statistic": "Sum",
+      "Dimensions": [
+        {
+          "Name": "FunctionName",
+          "Value": "cloudedge-upload-api"
+        }
+      ],
+      "Period": 300,
+      "EvaluationPeriods": 1,
+      "Threshold": 1.0,
+      "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+      "TreatMissingData": "notBreaching"
+    }
+  ],
+  "CompositeAlarms": [],
+  "LogAlarms": []
+}

@@ -1,0 +1,100 @@
+{
+  "Name": "cloudedge-waf-acl",
+  "Id": "<WAF_ACL_ID>",
+  "ARN": "arn:aws:wafv2:us-east-1:<ACCOUNT_ID>:global/webacl/cloudedge-waf-acl/<WAF_ACL_ID>",
+  "DefaultAction": {
+    "Allow": {}
+  },
+  "Description": "",
+  "Rules": [
+    {
+      "Name": "AWS-AWSManagedRulesAmazonIpReputationList",
+      "Priority": 0,
+      "Statement": {
+        "ManagedRuleGroupStatement": {
+          "VendorName": "AWS",
+          "Name": "AWSManagedRulesAmazonIpReputationList"
+        }
+      },
+      "OverrideAction": {
+        "None": {}
+      },
+      "VisibilityConfig": {
+        "SampledRequestsEnabled": true,
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "AWS-AWSManagedRulesAmazonIpReputationList"
+      }
+    },
+    {
+      "Name": "AWS-AWSManagedRulesCommonRuleSet",
+      "Priority": 1,
+      "Statement": {
+        "ManagedRuleGroupStatement": {
+          "VendorName": "AWS",
+          "Name": "AWSManagedRulesCommonRuleSet"
+        }
+      },
+      "OverrideAction": {
+        "None": {}
+      },
+      "VisibilityConfig": {
+        "SampledRequestsEnabled": true,
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "AWS-AWSManagedRulesCommonRuleSet"
+      }
+    },
+    {
+      "Name": "AWS-AWSManagedRulesKnownBadInputsRuleSet",
+      "Priority": 2,
+      "Statement": {
+        "ManagedRuleGroupStatement": {
+          "VendorName": "AWS",
+          "Name": "AWSManagedRulesKnownBadInputsRuleSet"
+        }
+      },
+      "OverrideAction": {
+        "None": {}
+      },
+      "VisibilityConfig": {
+        "SampledRequestsEnabled": true,
+        "CloudWatchMetricsEnabled": true,
+        "MetricName": "AWS-AWSManagedRulesKnownBadInputsRuleSet"
+      }
+    }
+  ],
+  "VisibilityConfig": {
+    "SampledRequestsEnabled": true,
+    "CloudWatchMetricsEnabled": true,
+    "MetricName": "cloudedge-waf-acl"
+  },
+  "Capacity": 925,
+  "ManagedByFirewallManager": false,
+  "LabelNamespace": "awswaf:<ACCOUNT_ID>:webacl:cloudedge-waf-acl:",
+  "RetrofittedByFirewallManager": false,
+  "OnSourceDDoSProtectionConfig": {
+    "ALBLowReputationMode": "ACTIVE_UNDER_DDOS"
+  },
+  "ApplicationConfig": {
+    "Attributes": [
+      {
+        "Name": "ApplicationCategory",
+        "Values": [
+          "mediaAndFile"
+        ]
+      },
+      {
+        "Name": "TrafficSource",
+        "Values": [
+          "api",
+          "web"
+        ]
+      },
+      {
+        "Name": "ProtectionsName",
+        "Values": [
+          "BYO"
+        ]
+      }
+    ]
+  }
+}
